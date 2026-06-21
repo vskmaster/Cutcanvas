@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Environment
+.env
+.env.local
+
+# Uploads & outputs
+app/uploads/*
+app/outputs/*
+uploads/*
+outputs/*
+!app/uploads/.gitkeep
+!app/outputs/.gitkeep
+
+# Frontend build
+frontend/dist/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
