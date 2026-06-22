@@ -2,7 +2,7 @@
 
 **Transform Images Into Editable AI Layers**
 
-CutCanvas is an AI-powered image layer extraction platform. Upload an image and automatically extract the main subject (transparent PNG), generate a background layer, and export everything as individual files or a ZIP package.
+CutCanvas is an AI-powered image segmentation platform that transforms uploaded images into editable PNG layers. Upload an image to automatically extract the main subject (transparent PNG), generate a background layer, preview results instantly, and download individual assets or a complete ZIP package.
 
 ## Features
 
@@ -50,10 +50,14 @@ CutCanvas/
 ### 1. Clone and configure
 
 ```bash
+# macOS / Linux / Git Bash
 cp .env.example .env
+
+# Windows (Command Prompt or PowerShell)
+copy .env.example .env
 ```
 
-Edit `.env` and set your `HF_TOKEN` (Hugging Face API token with Inference Providers permission).
+Edit `.env` and set `HF_TOKEN` or `HUGGINGFACE_API_TOKEN` (Hugging Face token with Inference Providers permission).
 
 ### 2. Backend setup
 
@@ -92,9 +96,11 @@ npm run dev
 | Method | Route | Description |
 |--------|-------|-------------|
 | GET | `/` | Health check |
+| GET | `/health/huggingface` | Hugging Face connection diagnostics |
 | POST | `/upload` | Upload an image, returns job ID |
 | POST | `/remove-background` | Process job with AI, returns layer URLs |
 | GET | `/jobs/{id}` | Get job status and result URLs |
+| DELETE | `/jobs/{id}` | Delete a job and its files |
 | GET | `/download/{id}/{filename}` | Download a specific file |
 | GET | `/download-zip/{id}` | Download ZIP (subject + background + metadata) |
 
@@ -104,7 +110,7 @@ npm run dev
 
 1. Import the `frontend/` directory as a Vercel project
 2. Set environment variable: `VITE_API_URL=https://your-backend-url.com`
-3. Update `frontend/vercel.json` with your backend URL in the rewrite rule
+3. Update `frontend/vercel.json` — replace `YOUR_BACKEND_URL` in the rewrite rule
 4. Deploy
 
 ### Backend — Render / Railway
@@ -137,14 +143,19 @@ See [`.env.example`](.env.example) for all configuration options.
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `HF_TOKEN` | Yes | Hugging Face API token (Inference Providers) |
+| `HF_TOKEN` / `HUGGINGFACE_API_TOKEN` | Yes | Hugging Face API token (Inference Providers) |
 | `HF_PROVIDER` | No | Inference provider (default: `fal-ai`) |
+| `HF_PROVIDER_FALLBACK` | No | Fallback provider (default: `auto`) |
 | `HF_MODEL_ID` | No | Model ID (default: `briaai/RMBG-2.0`) |
+| `HF_REQUEST_TIMEOUT` | No | Request timeout in seconds (default: `120`) |
+| `HF_MAX_RETRIES` | No | Max retry attempts (default: `3`) |
+| `HF_RETRY_BASE_DELAY` | No | Retry backoff base delay in seconds (default: `2.0`) |
 | `API_BASE_URL` | No | Public backend URL for download links |
 | `CORS_ORIGINS` | No | Allowed frontend origins |
-| `MAX_FILE_SIZE_MB` | No | Max upload size (default: 10) |
-| `HF_ENABLE_LOCAL_FALLBACK` | No | Use local rembg when cloud APIs fail (default: true) |
+| `MAX_FILE_SIZE_MB` | No | Max upload size (default: `10`) |
+| `HF_ENABLE_LOCAL_FALLBACK` | No | Use local rembg when cloud APIs fail (default: `true`) |
 | `FAL_KEY` | No | Direct fal.ai API key (bypasses HF credit limits) |
+| `VITE_API_URL` | No | Frontend API URL (set in Vercel for production builds) |
 
 ## Troubleshooting Hugging Face 502 / 402 Errors
 
@@ -154,7 +165,7 @@ Check backend logs and `GET /health/huggingface` for diagnostics.
 |-------|-----------|-----|
 | **402 Payment Required** | HF Inference Provider credits exhausted | Add credits at [huggingface.co/settings/billing](https://huggingface.co/settings/billing), or set `FAL_KEY` for direct fal.ai access, or keep `HF_ENABLE_LOCAL_FALLBACK=true` |
 | **502 Bad Gateway** | Generic wrapper for upstream failures | Check terminal logs — the real error is logged with status code and response body |
-| **401 Unauthorized** | Invalid or missing token | Verify `HUGGINGFACE_API_TOKEN` in `.env` and restart the backend |
+| **401 Unauthorized** | Invalid or missing token | Verify `HF_TOKEN` or `HUGGINGFACE_API_TOKEN` in `.env` and restart the backend |
 | **503 Service Unavailable** | Token not loaded or model loading | Ensure `.env` is saved in project root (not just in editor), restart server |
 
 ### Provider fallback chain

@@ -1,0 +1,18 @@
+# Netlify configuration for CutCanvas frontend
+
+[build]
+  # Build from the frontend folder
+  base = "frontend"
+  
+  # Run the build command inside the frontend folder
+  command = "npm run build"
+  
+  # Publish the build output folder
+  publish = "dist"
+
+# Single Page Application (SPA) redirect rule
+# This ensures that React Router paths (like /results/:id) redirect to index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
